@@ -211,7 +211,7 @@ class GrowthSpurtEvent(GameEvent):
         grown_count = 0
         for plant in active_plants:
             original_stage = plant.stage
-            if plant.grow():
+            if plant.grow(increase_age=False):
                 grown_count += 1
                 messages.append(f"「{plant.name}」从「{original_stage.value}」成长为「{plant.stage.value}」！")
         
