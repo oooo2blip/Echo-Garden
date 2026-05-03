@@ -29,9 +29,12 @@ class Plant:
         self.is_special = False
         self.special_name: Optional[str] = None
     
-    def grow(self) -> bool:
+    def grow(self, increase_age: bool = True) -> bool:
         if self.stage == GrowthStage.WITHERED:
             return False
+        
+        if increase_age:
+            self.age += 1
         
         growth_stages = [
             GrowthStage.SEED,
@@ -41,13 +44,13 @@ class Plant:
         ]
         
         current_index = growth_stages.index(self.stage)
-        if current_index < len(growth_stages) - 1:
-            if self.stability > random.randint(0, 100):
-                self.stage = growth_stages[current_index + 1]
-                self.age += 1
-                return True
-        else:
-            self.age += 1
+        if current_index >= len(growth_stages) - 1:
+            return False
+        
+        roll = random.randint(1, 100)
+        if roll <= self.stability:
+            self.stage = growth_stages[current_index + 1]
+            return True
         
         return False
     
@@ -109,8 +112,9 @@ class Plant:
         if self.stage == GrowthStage.WITHERED:
             return False
         
-        wither_chance = (100 - self.stability) / 2
-        if random.randint(0, 100) < wither_chance:
+        wither_chance = (100 - self.stability) // 2
+        roll = random.randint(1, 100)
+        if roll <= wither_chance:
             self.stage = GrowthStage.WITHERED
             return True
         
@@ -120,7 +124,8 @@ class Plant:
         if self.stage == GrowthStage.WITHERED:
             return False
         
-        if random.randint(0, 100) < self.mutation_rate:
+        roll = random.randint(1, 100)
+        if roll <= self.mutation_rate:
             self.is_special = True
             
             special_names = [
